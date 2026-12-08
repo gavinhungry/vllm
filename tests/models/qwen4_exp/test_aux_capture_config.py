@@ -21,7 +21,7 @@ from vllm.distributed import (
 )
 from vllm.model_executor.layers.vocab_parallel_embedding import VocabParallelEmbedding
 from vllm.model_executor.models.utils import PPMissingLayer
-from vllm.models.qwen4_exp.nvidia.model import (
+from vllm.models.qwen4_exp import (
     Qwen4ExpForCausalLM,
     Qwen4ExpForConditionalGeneration,
 )
@@ -76,7 +76,7 @@ def _make_vllm_config(
 
 
 @pytest.mark.parametrize("wrapped", [False, True])
-def test_nvidia_qwen4_exp_selects_contracted_aux_capture_layers(
+def test_qwen4_exp_selects_contracted_aux_capture_layers(
     tmp_path, wrapped: bool
 ) -> None:
     """Select the real decoder layers whose HC attention inputs feed a drafter."""
@@ -174,7 +174,7 @@ def _check_pp_aux_slots(rank: int, model_path: str, port: int, wrapped: bool) ->
 
 
 @pytest.mark.parametrize("wrapped", [False, True])
-def test_nvidia_qwen4_exp_relays_aux_slot_order_across_pp(
+def test_qwen4_exp_relays_aux_slot_order_across_pp(
     tmp_path,
     wrapped: bool,
 ) -> None:
@@ -234,7 +234,7 @@ def _check_pp_target_embedding(
 
 @pytest.mark.parametrize("wrapped", [False, True])
 @pytest.mark.parametrize("use_dflash", [False, True])
-def test_nvidia_qwen4_exp_keeps_target_embedding_for_pp_dflash(
+def test_qwen4_exp_keeps_target_embedding_for_pp_dflash(
     tmp_path, wrapped: bool, use_dflash: bool
 ) -> None:
     """The last PP rank supplies a shared embedding only when the draft needs it."""
