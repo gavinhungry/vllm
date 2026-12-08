@@ -437,6 +437,28 @@ class XPUPlatformBase(Platform):
         if compilation_config.compile_sizes is None:
             compilation_config.compile_sizes = []
 
+        # Flash Attention on XPU misreads a paged KV cache whose page stride
+        # exceeds its dense page size, returning wrong or all-zero output.
+        # A hybrid model pads every KV cache group to its largest page, which
+        # pads the attention pages of a DFlash/DSpark draft of a hybrid target.
+        # Run such a draft on Triton Attention unless a backend was chosen.
+        spec_config = vllm_config.speculative_config
+        model_config = vllm_config.model_config
+        if (
+            spec_config is not None
+            and spec_config.method in ("dflash", "dspark")
+            and spec_config.attention_backend is None
+            and model_config is not None
+            and model_config.is_hybrid
+        ):
+            spec_config.attention_backend = AttentionBackendEnum.TRITON_ATTN
+            logger.info_once(
+                "Using Triton Attention for the %s draft of a hybrid model on "
+                "XPU: Flash Attention on XPU does not support the padded KV "
+                "cache pages it would use.",
+                spec_config.method,
+            )
+
         if (
             vllm_config.model_config is not None
             and vllm_config.model_config.enable_sleep_mode
