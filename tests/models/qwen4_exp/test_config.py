@@ -496,7 +496,7 @@ def test_qwen4_exp_model_state_pads_replayed_request_range(state_cls) -> None:
 
 
 @pytest.mark.parametrize("method", ["dspark", "dflash", "dflash2"])
-@pytest.mark.parametrize("backend", ["amd", "nvidia"])
+@pytest.mark.parametrize("backend", ["amd", "nvidia", "xpu"])
 def test_qwen4_exp_dspark_config_and_aux_hidden_states(
     method: str, backend: str
 ) -> None:
